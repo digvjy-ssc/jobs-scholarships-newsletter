@@ -1,6 +1,7 @@
 // Shared by every edition. Adds the light/dark theme button, the email sign-up form (follow.it)
 // the visitor count (GoatCounter), the "Choose your field" filter and tidy closing of the menus.
-// The filter reads data-topics on each <article>: any of control, robotics, iot, energy.
+// The filter reads data-topics on each <article>: any of control, robotics, iot, energy,
+// management, computing, defence, health. On phones it is a drop-down list.
 (function () {
   var root = document.documentElement, KEY = 'newsletter-theme';
   var COUNTER = 'https://digvjy-ssc.goatcounter.com';
@@ -75,7 +76,8 @@
   }
 
   // "Choose your field" filter.
-  var FIELDS = [['control', 'Instrumentation and control'], ['robotics', 'Robotics'], ['iot', 'IoT and embedded'], ['energy', 'Energy and climate']];
+  var FIELDS = [['control', 'Instrumentation and control'], ['robotics', 'Robotics'], ['iot', 'IoT and embedded'], ['energy', 'Energy and climate'],
+    ['management', 'Management and supply chain'], ['computing', 'AI and computing'], ['defence', 'Defence and space'], ['health', 'Health and ageing']];
   function addFilter() {
     var articles = Array.from(document.querySelectorAll('article'));
     var topics = function (a) { return (a.dataset.topics || '').split(/\s+/); };
@@ -83,16 +85,17 @@
     var nav = document.querySelector('nav');
     if (!nav || !fields.length) return;
     var style = document.createElement('style');
-    style.textContent = '#field-filter{padding-block:22px 18px;border-bottom:1px solid light-dark(#c9cdf3,#343a80)}#field-filter h2{font-size:22px;margin:0 0 10px}#field-filter div{display:flex;flex-wrap:wrap;gap:8px}#field-filter button{min-height:44px;padding:8px 16px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:22px;background:none;color:light-dark(#2331c9,#aab4ff);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#field-filter button[aria-pressed=true]{background:#2331c9;border-color:light-dark(#2331c9,#aab4ff);color:#fff}#field-filter button:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#field-filter p{margin:10px 0 0;font-size:16px}.field-hidden{display:none!important}@media print{#field-filter{display:none}}';
+    style.textContent = '#field-filter{padding-block:22px 18px;border-bottom:1px solid light-dark(#c9cdf3,#343a80)}#field-filter h2{font-size:22px;margin:0 0 10px}#field-filter div{display:flex;flex-wrap:wrap;gap:8px}#field-filter button{min-height:44px;padding:8px 16px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:22px;background:none;color:light-dark(#2331c9,#aab4ff);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#field-filter button[aria-pressed=true]{background:#2331c9;border-color:light-dark(#2331c9,#aab4ff);color:#fff}#field-filter button:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#field-filter select{display:none;width:100%;min-height:48px;padding:8px 12px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:8px;background:light-dark(#fff,#0c0f2e);color:inherit;font:inherit;font-weight:600}#field-filter select:focus-visible{outline:3px solid #e8361f;outline-offset:2px}@media(max-width:600px){#field-filter div{display:none}#field-filter select{display:block}}#field-filter p{margin:10px 0 0;font-size:16px}.field-hidden{display:none!important}@media print{#field-filter{display:none}}';
     document.head.appendChild(style);
     var box = document.createElement('section');
     box.id = 'field-filter';
-    box.innerHTML = '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><p role="status"></p>';
-    var group = box.querySelector('div'), status = box.querySelector('p');
+    box.innerHTML = '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><select aria-label="Choose your field"></select><p role="status"></p>';
+    var group = box.querySelector('div'), status = box.querySelector('p'), select = box.querySelector('select');
     var hide = function (el, yes) { el.classList.toggle('field-hidden', yes); };
 
     function apply(field) {
       var all = field === 'all', shown = 0;
+      select.value = field;
       var match = function (a) { return all || (a && topics(a).includes(field)); };
       group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.field === field)); });
       articles.forEach(function (a) { var m = match(a); if (m) shown++; hide(a, !m); });
@@ -126,7 +129,9 @@
       b.type = 'button'; b.dataset.field = f[0]; b.textContent = f[1];
       b.addEventListener('click', function () { apply(f[0]); });
       group.appendChild(b);
+      select.add(new Option(f[1], f[0]));
     });
+    select.addEventListener('change', function () { apply(select.value); });
     // A link to something the filter has hidden switches back to all fields first.
     document.addEventListener('click', function (e) {
       var link = e.target.closest('a[href^="#"]');

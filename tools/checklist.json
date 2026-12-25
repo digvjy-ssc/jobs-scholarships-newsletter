@@ -1,0 +1,15 @@
+{
+  "this_week": [
+    "Choose one main field, and one backup, on the newsletter page",
+    "Pick no more than three deadlines from the list below",
+    "Ask one professor whether they will write you a reference",
+    "Put your marksheets, ID and photo in one folder, with a backup copy",
+    "Ask your department who signs internship letters"
+  ],
+  "months": [
+    ["January 2027", ["Apply to JNCASR (15 Jan) and CERN (21 Jan) if you meet the conditions", "Enrol in one NPTEL course by 25 January", "Update your CV to one clear page"]],
+    ["February to March", ["Send the ISRO forms before 15 March", "Finish one small project and write half a page about it", "Register for your NPTEL exam if you want the certificate"]],
+    ["April to August", ["Start the GATE Instrumentation syllabus, or CAT if you prefer management", "Find teammates for the August robotics competition", "Do a summer internship, project or volunteer programme"]],
+    ["September 2027 to January 2028", ["Take IELTS or TOEFL by September if you plan to study abroad", "Check the dMAT and APS rules early if you are applying to Germany", "Apply for autumn 2028 master's places and scholarships"]]
+  ]
+}
