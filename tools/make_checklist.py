@@ -50,7 +50,7 @@ def box(x, y, label):
 
 def footer(num):
     c.setFont('Helvetica', 9); c.setFillColor(GREY)
-    c.drawString(M, 28, 'Dates can change. Check the official page before you apply. Never pay anyone who promises selection.')
+    c.drawString(M, 28, 'Made automatically and may contain mistakes. Check the official page. Never pay for a promise of selection.')
     c.drawRightString(W - M, 28, f'Page {num} of 2')
 
 def heading(y, text):
