@@ -18,7 +18,17 @@
     var button = document.createElement('button');
     button.id = 'theme-switch';
     button.type = 'button';
-    function label() { button.textContent = current() === 'dark' ? 'Light theme' : 'Dark theme'; }
+    var slot = document.getElementById('theme-slot');
+    if (slot) style.textContent = '#theme-switch{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}#theme-switch:hover{background:light-dark(#eceefe,#171b4a)}#theme-switch:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#theme-switch svg{width:22px;height:22px}@media print{#theme-switch{display:none}}';
+    var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg>';
+    var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg>';
+    function label() {
+      var dark = current() === 'dark', text = dark ? 'Light theme' : 'Dark theme';
+      if (!slot) { button.textContent = text; return; }
+      button.innerHTML = dark ? SUN : MOON;
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    }
     button.addEventListener('click', function () {
       var next = current() === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
@@ -27,14 +37,14 @@
     });
     system.addEventListener('change', label);
     label();
-    document.body.appendChild(button);
+    (slot || document.body).appendChild(button);
   }
 
   // Email sign-up form, placed just above the footer. follow.it stores the addresses.
   function addSignup() {
     if (document.getElementById('email-signup')) return;
     var style = document.createElement('style');
-    style.textContent = '#email-signup{padding-block:40px;background:light-dark(#eceefe,#171b4a);color:light-dark(#11164d,#eef0ff)}#email-signup form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px;max-width:560px}#email-signup label{flex-basis:100%;font-weight:600}#email-signup input{flex:1 1 220px;min-width:0;min-height:46px;padding:8px 14px;border:2px solid #6a72c4;border-radius:8px;background:light-dark(#fff,#0c0f2e);color:inherit;font:inherit}#email-signup button{min-height:46px;padding:8px 22px;border:0;border-radius:8px;background:#2331c9;color:#fff;font:inherit;font-weight:600;cursor:pointer}#email-signup :focus-visible{outline:3px solid #e8361f;outline-offset:2px}#email-signup small{font-size:15px}#email-signup small a{color:inherit}#visitor-count{font-weight:600}@media print{#email-signup{display:none}}';
+    style.textContent = 'main #email-signup{padding:26px;margin-bottom:40px;border:0;border-radius:12px}#email-signup{padding-block:40px;background:light-dark(#eceefe,#171b4a);color:light-dark(#11164d,#eef0ff)}#email-signup form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px;max-width:560px}#email-signup label{flex-basis:100%;font-weight:600}#email-signup input{flex:1 1 220px;min-width:0;min-height:46px;padding:8px 14px;border:2px solid #6a72c4;border-radius:8px;background:light-dark(#fff,#0c0f2e);color:inherit;font:inherit}#email-signup button{min-height:46px;padding:8px 22px;border:0;border-radius:8px;background:#2331c9;color:#fff;font:inherit;font-weight:600;cursor:pointer}#email-signup :focus-visible{outline:3px solid #e8361f;outline-offset:2px}#email-signup small{font-size:15px}#email-signup small a{color:inherit}#visitor-count{font-weight:600}@media print{#email-signup{display:none}}';
     document.head.appendChild(style);
     var box = document.createElement('section');
     box.id = 'email-signup';
@@ -44,7 +54,8 @@
       '<button type="submit">Subscribe</button></form>' +
       '<small>Emails are sent by <a href="https://follow.it">follow.it</a>, which stores your address.</small>';
     var footer = document.querySelector('footer');
-    if (footer) footer.before(box); else document.body.appendChild(box);
+    var main = document.querySelector('main');
+    if (main) main.appendChild(box); else if (footer) footer.before(box); else document.body.appendChild(box);
   }
 
   // Counts this visit, then shows the total for the whole site in the footer.
@@ -82,12 +93,14 @@
     var articles = Array.from(document.querySelectorAll('article'));
     var topics = function (a) { return (a.dataset.topics || '').split(/\s+/); };
     var fields = FIELDS.filter(function (f) { return articles.some(function (a) { return topics(a).includes(f[0]); }); });
-    var nav = document.querySelector('nav');
-    if (!nav || !fields.length) return;
+    var nav = document.querySelector('nav'), slot = document.getElementById('field-slot');
+    if (!(slot || nav) || !fields.length) return;
     var style = document.createElement('style');
     style.textContent = '#field-filter{padding-block:22px 18px;border-bottom:1px solid light-dark(#c9cdf3,#343a80)}#field-filter h2{font-size:22px;margin:0 0 10px}#field-filter div{display:flex;flex-wrap:wrap;gap:8px}#field-filter button{min-height:44px;padding:8px 16px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:22px;background:none;color:light-dark(#2331c9,#aab4ff);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#field-filter button[aria-pressed=true]{background:#2331c9;border-color:light-dark(#2331c9,#aab4ff);color:#fff}#field-filter button:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#field-filter select{display:none;width:100%;min-height:48px;padding:8px 12px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:8px;background:light-dark(#fff,#0c0f2e);color:inherit;font:inherit;font-weight:600}#field-filter select:focus-visible{outline:3px solid #e8361f;outline-offset:2px}@media(max-width:600px){#field-filter div{display:none}#field-filter select{display:block}}#field-filter p{margin:10px 0 0;font-size:16px}.field-hidden{display:none!important}@media print{#field-filter{display:none}}';
+    // In the sidebar the fields are a list; on narrow screens they become a drop-down.
+    if (slot) style.textContent += '#field-slot #field-filter{padding:0;border:0}#field-slot #field-filter div{flex-direction:column;gap:2px}#field-slot #field-filter button{min-height:40px;padding:7px 12px;border:0;border-radius:8px;text-align:left;color:light-dark(#11164d,#eef0ff);font-weight:500}#field-slot #field-filter button:hover{background:light-dark(#eceefe,#171b4a)}#field-slot #field-filter button[aria-pressed=true]{background:#2331c9;color:#fff;font-weight:600}#field-slot #field-filter button span{float:right;opacity:.75;font-size:15px}#field-slot #field-filter p{font-size:15px}@media(max-width:1000px){#field-slot #field-filter div{display:none}#field-slot #field-filter select{display:block}}';
     document.head.appendChild(style);
-    var box = document.createElement('section');
+    var box = document.createElement(slot ? 'div' : 'section');
     box.id = 'field-filter';
     box.innerHTML = '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><select aria-label="Choose your field"></select><p role="status"></p>';
     var group = box.querySelector('div'), status = box.querySelector('p'), select = box.querySelector('select');
@@ -121,12 +134,17 @@
         }
       });
       status.textContent = all ? 'Showing all ' + articles.length + ' opportunities.' :
-        'Showing ' + shown + ' of ' + articles.length + '. General fellowships and programmes that are not tied to one field are under All fields.';
+        'Showing ' + shown + ' of ' + articles.length + '. General items are under All fields.';
     }
 
     [['all', 'All fields']].concat(fields).forEach(function (f) {
       var b = document.createElement('button');
       b.type = 'button'; b.dataset.field = f[0]; b.textContent = f[1];
+      if (slot) {
+        var count = document.createElement('span');
+        count.textContent = f[0] === 'all' ? articles.length : articles.filter(function (a) { return topics(a).includes(f[0]); }).length;
+        b.prepend(count);
+      }
       b.addEventListener('click', function () { apply(f[0]); });
       group.appendChild(b);
       select.add(new Option(f[1], f[0]));
@@ -138,7 +156,7 @@
       var target = link && document.getElementById(link.getAttribute('href').slice(1));
       if (target && target.closest('.field-hidden')) apply('all');
     });
-    nav.after(box);
+    if (slot) slot.appendChild(box); else nav.after(box);
     apply('all');
   }
 
