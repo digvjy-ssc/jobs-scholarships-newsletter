@@ -1,5 +1,6 @@
 // Shared by every edition. Adds the light/dark theme button, the email sign-up form (follow.it)
-// and the visitor count (GoatCounter).
+// the visitor count (GoatCounter), the "Choose your field" filter and tidy closing of the menus.
+// The filter reads data-topics on each <article>: any of control, robotics, iot, energy.
 (function () {
   var root = document.documentElement, KEY = 'newsletter-theme';
   var COUNTER = 'https://digvjy-ssc.goatcounter.com';
@@ -61,6 +62,81 @@
     }).catch(function () {});
   }
 
-  function start() { addButton(); addSignup(); addCounter(); }
+  // Menus open without script; this closes them after a choice, an outside click or Escape.
+  function addMenus() {
+    var open = function () { return document.querySelectorAll('nav details[open]'); };
+    document.addEventListener('click', function (e) {
+      open().forEach(function (d) { if (!d.contains(e.target) || e.target.closest('a')) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      open().forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+    });
+  }
+
+  // "Choose your field" filter.
+  var FIELDS = [['control', 'Instrumentation and control'], ['robotics', 'Robotics'], ['iot', 'IoT and embedded'], ['energy', 'Energy and climate']];
+  function addFilter() {
+    var articles = Array.from(document.querySelectorAll('article'));
+    var topics = function (a) { return (a.dataset.topics || '').split(/\s+/); };
+    var fields = FIELDS.filter(function (f) { return articles.some(function (a) { return topics(a).includes(f[0]); }); });
+    var nav = document.querySelector('nav');
+    if (!nav || !fields.length) return;
+    var style = document.createElement('style');
+    style.textContent = '#field-filter{padding-block:22px 18px;border-bottom:1px solid light-dark(#c9cdf3,#343a80)}#field-filter h2{font-size:22px;margin:0 0 10px}#field-filter div{display:flex;flex-wrap:wrap;gap:8px}#field-filter button{min-height:44px;padding:8px 16px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:22px;background:none;color:light-dark(#2331c9,#aab4ff);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#field-filter button[aria-pressed=true]{background:#2331c9;border-color:light-dark(#2331c9,#aab4ff);color:#fff}#field-filter button:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#field-filter p{margin:10px 0 0;font-size:16px}.field-hidden{display:none!important}@media print{#field-filter{display:none}}';
+    document.head.appendChild(style);
+    var box = document.createElement('section');
+    box.id = 'field-filter';
+    box.innerHTML = '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><p role="status"></p>';
+    var group = box.querySelector('div'), status = box.querySelector('p');
+    var hide = function (el, yes) { el.classList.toggle('field-hidden', yes); };
+
+    function apply(field) {
+      var all = field === 'all', shown = 0;
+      var match = function (a) { return all || (a && topics(a).includes(field)); };
+      group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.field === field)); });
+      articles.forEach(function (a) { var m = match(a); if (m) shown++; hide(a, !m); });
+      document.querySelectorAll('#top-picks li, #deadlines li').forEach(function (li) {
+        var link = li.querySelector('a[href^="#"]');
+        hide(li, !match(link && document.getElementById(link.getAttribute('href').slice(1))));
+      });
+      document.querySelectorAll('section').forEach(function (section) {
+        var items = section.querySelectorAll('article, #top-picks li, #deadlines li');
+        if (!items.length) return;
+        var visible = function (el) { return el.matches('article:not(.field-hidden)') || !!el.querySelector('article:not(.field-hidden)'); };
+        hide(section, !Array.from(items).some(function (i) { return !i.classList.contains('field-hidden'); }));
+        // Hide a sub-heading, and the text under it, when nothing below it matches.
+        var block = [], flush = function () {
+          if (block.length) { var h = !all && !block.some(visible); block.forEach(function (el) { hide(el, h); }); }
+          block = [];
+        };
+        if (section.querySelector('article')) {
+          Array.from(section.children).forEach(function (el) {
+            if (el.tagName === 'H3') { flush(); block = [el]; } else if (block.length) block.push(el);
+          });
+          flush();
+        }
+      });
+      status.textContent = all ? 'Showing all ' + articles.length + ' opportunities.' :
+        'Showing ' + shown + ' of ' + articles.length + '. General fellowships and programmes that are not tied to one field are under All fields.';
+    }
+
+    [['all', 'All fields']].concat(fields).forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.field = f[0]; b.textContent = f[1];
+      b.addEventListener('click', function () { apply(f[0]); });
+      group.appendChild(b);
+    });
+    // A link to something the filter has hidden switches back to all fields first.
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href^="#"]');
+      var target = link && document.getElementById(link.getAttribute('href').slice(1));
+      if (target && target.closest('.field-hidden')) apply('all');
+    });
+    nav.after(box);
+    apply('all');
+  }
+
+  function start() { addButton(); addMenus(); addFilter(); addSignup(); addCounter(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
