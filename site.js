@@ -1,5 +1,7 @@
 // Shared by every edition. Adds the light/dark theme button, the email sign-up form (follow.it)
 // the visitor count (GoatCounter), the "Choose your field" filter and tidy closing of the menus.
+// It also adds the "When can you apply?" filter (from each item's status label), keeps the days left
+// on the deadlines list up to date, and adds a button back to the top.
 // The filter reads data-topics on each <article>: any of control, robotics, iot, energy,
 // management, computing, defence, health. On phones it is a drop-down list.
 (function () {
@@ -55,7 +57,8 @@
       '<small>Emails are sent by <a href="https://follow.it">follow.it</a>, which stores your address.</small>';
     var footer = document.querySelector('footer');
     var main = document.querySelector('main');
-    if (main) main.appendChild(box); else if (footer) footer.before(box); else document.body.appendChild(box);
+    var sources = main && document.getElementById('sources');
+    if (sources && sources.parentNode === main) sources.before(box); else if (main) main.appendChild(box); else if (footer) footer.before(box); else document.body.appendChild(box);
   }
 
   // Counts this visit, then shows the total for the whole site in the footer.
@@ -99,18 +102,30 @@
     style.textContent = '#field-filter{padding-block:22px 18px;border-bottom:1px solid light-dark(#c9cdf3,#343a80)}#field-filter h2{font-size:22px;margin:0 0 10px}#field-filter div{display:flex;flex-wrap:wrap;gap:8px}#field-filter button{min-height:44px;padding:8px 16px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:22px;background:none;color:light-dark(#2331c9,#aab4ff);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#field-filter button[aria-pressed=true]{background:#2331c9;border-color:light-dark(#2331c9,#aab4ff);color:#fff}#field-filter button:focus-visible{outline:3px solid #e8361f;outline-offset:2px}#field-filter select{display:none;width:100%;min-height:48px;padding:8px 12px;border:2px solid light-dark(#2331c9,#aab4ff);border-radius:8px;background:light-dark(#fff,#0c0f2e);color:inherit;font:inherit;font-weight:600}#field-filter select:focus-visible{outline:3px solid #e8361f;outline-offset:2px}@media(max-width:600px){#field-filter div{display:none}#field-filter select{display:block}}#field-filter p{margin:10px 0 0;font-size:16px}.field-hidden{display:none!important}@media print{#field-filter{display:none}}';
     // In the sidebar the fields are a list; on narrow screens they become a drop-down.
     if (slot) style.textContent += '#field-slot #field-filter{padding:0;border:0}#field-slot #field-filter div{flex-direction:column;gap:2px}#field-slot #field-filter button{min-height:40px;padding:7px 12px;border:0;border-radius:8px;text-align:left;color:light-dark(#11164d,#eef0ff);font-weight:500}#field-slot #field-filter button:hover{background:light-dark(#eceefe,#171b4a)}#field-slot #field-filter button[aria-pressed=true]{background:#2331c9;color:#fff;font-weight:600}#field-slot #field-filter button span{float:right;opacity:.75;font-size:15px}#field-slot #field-filter p{font-size:15px}@media(max-width:1000px){#field-slot #field-filter div{display:none}#field-slot #field-filter select{display:block}}';
+    if (slot) style.textContent += '#when{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 20px;padding:4px;border:0;border-radius:10px;background:light-dark(#eceefe,#171b4a)}#field-slot #when button{min-height:40px;padding:6px 4px;border:0;border-radius:7px;background:none;color:inherit;font-size:16px;text-align:center}#field-slot #when button[aria-pressed=true]{background:#2331c9;color:#fff}';
     document.head.appendChild(style);
     var box = document.createElement(slot ? 'div' : 'section');
     box.id = 'field-filter';
-    box.innerHTML = '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><select aria-label="Choose your field"></select><p role="status"></p>';
+    box.innerHTML = (slot ? '<h2 id="when-title">When can you apply?</h2><fieldset id="when" aria-labelledby="when-title"></fieldset>' : '') + '<h2>Choose your field</h2><div role="group" aria-label="Choose your field"></div><select aria-label="Choose your field"></select><p role="status"></p>';
     var group = box.querySelector('div'), status = box.querySelector('p'), select = box.querySelector('select');
     var hide = function (el, yes) { el.classList.toggle('field-hidden', yes); };
 
+    // "now" covers items open to third-years and those with a condition to check.
+    var when = 'all', current = 'all';
+    var open = function (a) { return !!a.querySelector('.st.now, .st.check'); };
+    var inWhen = function (a) { return when === 'all' || open(a) === (when === 'now'); };
+
     function apply(field) {
-      var all = field === 'all', shown = 0;
+      current = field;
+      var anyField = field === 'all', all = anyField && when === 'all', shown = 0;
       select.value = field;
-      var match = function (a) { return all || (a && topics(a).includes(field)); };
-      group.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.field === field)); });
+      var match = function (a) { return all || !!(a && inWhen(a) && (anyField || topics(a).includes(field))); };
+      group.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.field === field));
+        var n = b.querySelector('span');
+        if (n) n.textContent = articles.filter(function (a) { return inWhen(a) && (b.dataset.field === 'all' || topics(a).includes(b.dataset.field)); }).length;
+      });
+      box.querySelectorAll('#when button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.when === when)); });
       articles.forEach(function (a) { var m = match(a); if (m) shown++; hide(a, !m); });
       document.querySelectorAll('#top-picks li, #deadlines li').forEach(function (li) {
         var link = li.querySelector('a[href^="#"]');
@@ -133,8 +148,8 @@
           flush();
         }
       });
-      status.textContent = all ? 'Showing all ' + articles.length + ' opportunities.' :
-        'Showing ' + shown + ' of ' + articles.length + '. General items are under All fields.';
+      status.textContent = !shown ? (when === 'now' ? 'Nothing to apply for now in this field. Try Later or All.' : 'Nothing here this week. Try another field.') : all ? 'Showing all ' + articles.length + ' opportunities.' :
+        'Showing ' + shown + ' of ' + articles.length + '.' + (anyField ? '' : ' General items are under All fields.');
     }
 
     [['all', 'All fields']].concat(fields).forEach(function (f) {
@@ -150,16 +165,65 @@
       select.add(new Option(f[1], f[0]));
     });
     select.addEventListener('change', function () { apply(select.value); });
+    if (slot) [['all', 'All'], ['now', 'Now'], ['later', 'Later']].forEach(function (w) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.when = w[0]; b.textContent = w[1];
+      b.addEventListener('click', function () { when = w[0]; apply(current); });
+      box.querySelector('#when').appendChild(b);
+    });
     // A link to something the filter has hidden switches back to all fields first.
     document.addEventListener('click', function (e) {
       var link = e.target.closest('a[href^="#"]');
       var target = link && document.getElementById(link.getAttribute('href').slice(1));
-      if (target && target.closest('.field-hidden')) apply('all');
+      if (target && target.closest('.field-hidden')) { when = 'all'; apply('all'); }
     });
     if (slot) slot.appendChild(box); else nav.after(box);
     apply('all');
   }
 
-  function start() { addButton(); addMenus(); addFilter(); addSignup(); addCounter(); }
+  // The page is written once a week, so work out the days left from today's date in India.
+  function updateDays() {
+    var today = Date.parse(new Date(Date.now() + 198e5).toISOString().slice(0, 10));
+    document.querySelectorAll('#deadlines .dl li').forEach(function (li) {
+      var time = li.querySelector('time'), days = li.querySelector('.days'), bar = li.querySelector('.bar i');
+      var left = time && Math.round((Date.parse(time.getAttribute('datetime')) - today) / 864e5);
+      if (!days || isNaN(left)) return;
+      days.textContent = left < 0 ? 'Closed' : left === 0 ? 'Today' : left === 1 ? '1 day' : left + ' days';
+      if (bar) bar.style.width = Math.max(0, Math.min(100, left / 30 * 100)) + '%';
+      li.classList.toggle('past', left < 0);
+      // Once a deadline has passed, its card stops saying that it is open.
+      var link = li.querySelector('a[href^="#"]'), card = link && document.getElementById(link.getAttribute('href').slice(1));
+      var label = card && card.querySelector('.st.now, .st.check');
+      if (left < 0 && label) { label.className = 'st later'; label.textContent = 'Closed for this round'; }
+    });
+  }
+
+  // Folded lists (such as Sources) open when a link points to them. Long pages get a button to the top.
+  function addHelpers() {
+    var unfold = function (id) {
+      var target = id && document.getElementById(id), fold = target && target.querySelector(':scope > details.fold');
+      if (fold) fold.open = true;
+    };
+    unfold(location.hash.slice(1));
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href^="#"]');
+      if (link) unfold(link.getAttribute('href').slice(1));
+    });
+    if (!document.getElementById('field-slot')) return;
+    var style = document.createElement('style');
+    style.textContent = '.dl .past{opacity:.6}.dl .past a{text-decoration:line-through}#to-top{position:fixed;right:16px;bottom:16px;z-index:15;min-height:44px;padding:8px 16px;border:2px solid #fff;border-radius:22px;background:#2331c9;color:#fff;font:600 16px Barlow,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0005}#to-top[hidden]{display:none}#to-top:focus-visible{outline:3px solid #e8361f;outline-offset:2px}@media print{#to-top{display:none}}';
+    document.head.appendChild(style);
+    var top = document.createElement('button');
+    top.id = 'to-top'; top.type = 'button'; top.textContent = 'Back to top'; top.hidden = true;
+    top.addEventListener('click', function () {
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      var logo = document.querySelector('.logo');
+      if (logo) logo.focus({ preventScroll: true });
+    });
+    document.body.appendChild(top);
+    addEventListener('scroll', function () { top.hidden = scrollY < innerHeight * 2; }, { passive: true });
+  }
+
+  function start() { addButton(); addMenus(); updateDays(); addFilter(); addSignup(); addHelpers(); addCounter(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
