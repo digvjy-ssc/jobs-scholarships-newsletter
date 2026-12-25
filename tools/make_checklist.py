@@ -29,7 +29,7 @@ if not rows:
 
 c = canvas.Canvas('checklist.pdf', pagesize=A4)
 c.setTitle('Student checklist, ' + edition)
-c.setAuthor('Jobs and Scholarships Newsletter')
+c.setAuthor('CoreCompass')
 n = 0
 
 def wrap(text, font, size, width):
@@ -73,7 +73,7 @@ def field(name, x, y, w, tip):
 # Page 1
 c.setFillColor(NAVY); c.rect(0, H - 88, W, 88, stroke=0, fill=1)
 c.setFillColor(white); c.setFont('Helvetica-Bold', 24); c.drawString(M, H - 44, 'Student checklist')
-c.setFont('Helvetica', 11); c.drawString(M, H - 66, f'Jobs and Scholarships Newsletter, {edition} edition')
+c.setFont('Helvetica', 11); c.drawString(M, H - 66, f'CoreCompass, {edition} edition')
 c.drawRightString(W - M, H - 66, 'Tick on screen or print')
 c.linkURL(SITE, (M, H - 72, M + 300, H - 54))
 y = heading(H - 116, 'My plan')
