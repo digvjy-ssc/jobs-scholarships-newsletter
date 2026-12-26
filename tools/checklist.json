@@ -1,15 +1,15 @@
 {
   "this_week": [
-    "Choose one main field, and one backup, on the newsletter page",
-    "Pick no more than three deadlines from the list below",
+    "Apply to IN-SPACe by 31 Dec if your college has a team, and start your JNCASR form",
+    "Check the CERN rule: your 6th semester must end by mid-June",
     "Ask one professor whether they will write you a reference",
     "Put your marksheets, ID and photo in one folder, with a backup copy",
     "Ask your department who signs internship letters"
   ],
   "months": [
-    ["January 2027", ["Apply to JNCASR (15 Jan) and CERN (21 Jan) if you meet the conditions", "Enrol in one NPTEL course by 25 January", "Update your CV to one clear page"]],
-    ["February to March", ["Send the ISRO forms before 15 March", "Finish one small project and write half a page about it", "Register for your NPTEL exam if you want the certificate"]],
-    ["April to August", ["Study for GATE, or CAT if you prefer management. Forms open around September", "Find teammates for the August robotics competition", "Do a summer internship, project or volunteer programme"]],
-    ["September 2027 to January 2028", ["Take IELTS or TOEFL by September if you plan to study abroad", "Check the dMAT and APS rules early if you are applying to Germany", "Apply for autumn 2028 master's places and scholarships"]]
+    ["December 2026 to January 2027", ["Apply to JNCASR (15 Jan) and CERN (21 Jan) if you meet the conditions", "Enrol in one NPTEL course by 25 January", "Send the MNRE internship form if the portal is open"]],
+    ["February to March", ["Send the ISRO forms before 15 March", "Watch for the IIT and CSIR-CMERI summer internship calls", "Try one GATE 2027 Instrumentation paper after the exams"]],
+    ["April to August", ["Study the GATE Instrumentation syllabus, with one practice test a month", "Find teammates for the August robotics competition", "Do a summer internship, project or volunteer programme"]],
+    ["September 2027 to January 2028", ["Register for GATE 2028, or CAT if you prefer management", "Take IELTS or TOEFL by September if you plan to study abroad", "Apply for autumn 2028 master's places and scholarships"]]
   ]
 }
